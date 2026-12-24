@@ -1,0 +1,21 @@
+// Shared by every page: formatting, toasts, dialogs, the bar and the footer.
+export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export const NAME = document.body.dataset.name;
+export const usd = (v, d = 2) => (v < 0 ? '−' : '') + '$' + Math.abs(+v || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+export const sgn = (v) => (v >= 0 ? '+' : '') + usd(v), pct = (v, d = 2) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d) + '%';
+export const big = (v) => (v >= 1e9 ? '$' + (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? '$' + (v / 1e6).toFixed(1) + 'M' : usd(v, 0)), num = (v, d) => (+v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+export const short = (a) => a.slice(0, 6) + '…' + a.slice(-4), ago = (t) => { const s = Math.max(0, Date.now() / 1000 - t); return s < 60 ? Math.floor(s) + 's' : s < 3600 ? Math.floor(s / 60) + 'm' : s < 86400 ? Math.floor(s / 3600) + 'h' : Math.floor(s / 86400) + 'd'; };
+export const api = async (p, b) => { const r = await fetch('/api/' + p, b ? { method: 'POST', body: JSON.stringify(b), headers: { 'content-type': 'application/json' } } : {}), j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'The server did not answer. Try again in a moment.'); return j; };
+export const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('hp:' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { v === null ? localStorage.removeItem('hp:' + k) : localStorage.setItem('hp:' + k, JSON.stringify(v)); } catch {} } };
+/** What someone typed as an amount; NaN when it is not one. */
+export const typed = (s) => { s = String(s).trim(); if (/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(s)) s = s.replaceAll(',', ''); return /^(\d+\.?\d*|\.\d+)$/.test(s) ? +s : NaN; };
+let box; export function toast(m, err, keep) { box ||= document.body.appendChild(Object.assign(document.createElement('div'), { className: 'toasts' })); box.setAttribute('role', 'status'); ($$('dialog[open]').at(-1) || document.body).append(box); const t = Object.assign(document.createElement('div'), { className: 'toast' + (err ? ' e' : ''), textContent: m }); box.append(t); if (!keep) setTimeout(() => t.remove(), err ? 8000 : 4500); return t; }
+export function dialog(html, { locked } = {}) { const d = document.createElement('dialog'); d.innerHTML = html; document.body.append(d); d.addEventListener('close', () => { if (box && d.contains(box)) document.body.append(box); d.remove(); }); if (locked) d.addEventListener('cancel', (e) => e.preventDefault()); else d.addEventListener('click', (e) => e.target === d && d.close()); $$('[data-x]', d).forEach((b) => (b.onclick = () => d.close())); d.showModal(); return d; }
+let c; export const config = () => (c ||= api('config').catch((e) => { c = null; throw e; }));
+export function chrome() {
+  const at = location.pathname, h = document.createElement('header'); h.className = 'bar';
+  h.innerHTML = `<a class="logo" href="/"><img src="/favicon.svg" alt="">${esc(NAME)}</a><nav>${[['/', 'Trade'], ['/pool', 'Pool'], ['/docs', 'Docs']].map(([u, t]) => `<a href="${u}" ${at === u ? 'class="on" aria-current="page"' : ''}>${t}</a>`).join('')}</nav><div class="r"><span id="mode"></span><button class="btn s" id="wallet">Connect</button></div>`; document.body.prepend(h);
+  const f = document.createElement('footer'); f.className = 'foot'; f.innerHTML = `<a href="/docs#rules">Rules</a><a href="/docs#risks">Risks</a><a href="/docs#contract">Contract</a><a href="https://inkonchain.com/bridge" target="_blank" rel="noopener">Bridge to Ink</a><span id="ext"></span><span>Not for US persons</span><span class="ca n" id="ca"></span>`; document.body.append(f);
+  config().then((k) => { const L = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`; $('#ext').innerHTML = [k.x && L(k.x, 'X'), k.repo && L(k.repo, 'GitHub')].filter(Boolean).join(' &nbsp; '); if (k.token) $('#ca').innerHTML = `$${esc(k.ticker)} ${esc(k.token)}`; }).catch(() => {});
+}

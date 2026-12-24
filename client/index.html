@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{NAME}} · 1,000x perps on Ink</title><meta name="description" content="Trade 27 markets at 500x to 1,000x on Ink: crypto, stocks, indices and commodities. Every payout is set aside before the position opens."><meta name="theme-color" content="#0f0e12"><meta property="og:title" content="{{NAME}} · 1,000x perps on Ink"><meta property="og:description" content="27 markets at 500x to 1,000x. Every payout is set aside before the position opens."><meta name="twitter:card" content="summary"><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"></head>
+<body data-name="{{NAME}}">
+<div class="strip" id="strip" role="group" aria-label="Markets"></div>
+<main class="term"><div class="left">
+<div class="head"><h1 id="mname"></h1><span class="big n" id="mpx">–</span><div class="stat"><span>24h</span><b class="n" id="mch">–</b></div><div class="stat"><span>24h volume (Hyperliquid)</span><b class="n" id="mvol">–</b></div><div class="stat"><span>Open long / short</span><b class="n" id="moi">–</b></div><div class="stat" id="mhrs"></div></div>
+<div class="ivs" id="ivs" role="group" aria-label="Candle length"></div><div class="cwrap"><canvas id="chart" role="img" aria-label="Price chart"></canvas><div class="ohlc n" id="ohlc"></div></div>
+<div class="tabs" id="tabs"></div><div class="pane" id="pane"></div></div>
+<aside class="tick" aria-label="Order"><div class="sides"><button class="L" id="bL">Long</button><button class="S" id="bS">Short</button></div>
+<div><div class="lab"><span>Collateral, 5 to 1,000</span><span id="bal"></span></div><label class="amt"><input id="col" class="n" inputmode="decimal" autocomplete="off" aria-label="Collateral in USDC"><span class="mut">USDC</span></label><div class="chips" id="cols"></div></div>
+<div class="depth" id="depth"><i></i><div class="row"><span>Leverage</span><span class="n" id="size"></span></div><div class="lv n" id="lv"></div><input type="range" id="lev" min="500" max="1000" step="10" aria-label="Leverage"><div class="chips" id="levs"></div></div>
+<div><button class="btn go" id="go"></button><p class="note" id="note"></p></div><div class="outs" id="outs"></div><div><div class="lab"><span>Slippage limit</span></div><div class="chips" id="slips"></div></div></aside></main>
+<script src="/vendor/ethers.umd.min.js"></script><script type="module" src="/app.js"></script></body></html>

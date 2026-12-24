@@ -1,0 +1,20 @@
+{
+  "name": "ink-house-perps",
+  "version": "0.1.0",
+  "description": "500x to 1,000x perpetuals on Ink against a pool anyone can fund, where every payout is set aside before a position opens.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node _dev/dev.mjs",
+    "build": "cd contracts && forge build",
+    "test:contracts": "cd contracts && forge test",
+    "test:unit": "node test/unit.mjs",
+    "test:e2e": "node test/e2e.mjs",
+    "test:fork": "node test/fork.mjs",
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "dependencies": { "ethers": "6.13.4" }
+}
